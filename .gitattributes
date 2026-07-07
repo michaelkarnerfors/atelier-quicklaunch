@@ -1,0 +1,9 @@
+# Normalize all text files to LF line endings — in the repository and on
+# checkout — regardless of platform or the user's global git config.
+#
+# Why: keeps `git status` clean across lean installs, Docker (this repo's
+# devcontainer bind-mounts the host checkout), and GitHub Codespaces. See
+# the companion atelier repo's .gitattributes for the fuller rationale —
+# that repo also has build scripts where CRLF is a functional break, not
+# just noise.
+* text=auto eol=lf

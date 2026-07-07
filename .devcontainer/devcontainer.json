@@ -1,0 +1,43 @@
+{
+  "name": "Atelier Books",
+
+  // Build a thin layer on top of the published Atelier image that swaps in
+  // books-entrypoint.sh, which scaffolds the workspace at container start.
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+
+  "workspaceMount": "source=${localWorkspaceFolder},target=/studio,type=bind",
+  "workspaceFolder": "/studio",
+
+  // VS Code overrides the ENTRYPOINT, so scaffold the workspace via the
+  // postCreateCommand lifecycle hook instead.
+  "postCreateCommand": "bash /usr/local/share/atelier/scripts/setup-book.sh && vale sync && find /root/.vscode-server/extensions -name 'vale-ls' -exec cp /usr/local/bin/vale-ls {} \\;",
+
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "vale.valeCLI.path": "/usr/local/bin/vale",
+        // Point the Vale language server at the musl binary compiled into the image
+        // so the extension never tries to load its bundled glibc binary (which crashes
+        // on Alpine). If this setting is respected, no postCreateCommand vale-ls fix
+        // is needed.
+        "vale.server.lspPath": "/usr/local/bin/vale-ls",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "terminal.integrated.profiles.linux": {
+          "bash": { "path": "/bin/bash", "args": ["-i"] }
+        },
+        // LaTeX Workshop: syntax highlighting only — builds are handled by atelier
+        "latex-workshop.latex.autoBuild.run": "never",
+        "latex-workshop.latex.autoClean.run": "never"
+      },
+      "extensions": [
+        "yzhang.markdown-all-in-one",
+        "streetsidesoftware.code-spell-checker",
+        "ChrisChinchilla.vale-vscode",
+        "james-yu.latex-workshop",
+        "github.vscode-pull-request-github"
+      ]
+    }
+  }
+}
